@@ -1,0 +1,68 @@
+diff --git a/src/backend.h b/src/backend.h
+index 2b7dcc0..6a54400 100644
+--- a/src/backend.h
++++ b/src/backend.h
+@@ -150,7 +150,11 @@ static BackendPair backend_init(const char * label, const char * device) {
+         return BackendPair{};
+     }
+     bp.has_gpu = !best_is_cpu;
+-    ov_log(OV_LOG_INFO, "[Load] %s backend: %s (CPU threads: %d)", label, ggml_backend_name(bp.backend), n_threads);
++    ggml_backend_dev_t active_dev = ggml_backend_get_device(bp.backend);
++    const char * active_name = active_dev ? ggml_backend_dev_name(active_dev) : "unknown-device";
++    const char * active_description = active_dev ? ggml_backend_dev_description(active_dev) : "unknown-device";
++    ov_log(OV_LOG_INFO, "[Load] %s backend: %s device: %s (%s) (CPU threads: %d)",
++           label, ggml_backend_name(bp.backend), active_name, active_description, n_threads);
+     return bp;
+ }
+ 
+diff --git a/src/tts-server.h b/src/tts-server.h
+index a00b997..7776cff 100644
+--- a/src/tts-server.h
++++ b/src/tts-server.h
+@@ -46,6 +46,7 @@ struct tts_request {
+     // random seed per request, matching the CLI convention; anything
+     // else forwards verbatim for reproducible output.
+     int64_t seed;
++    int steps;
+ };
+ 
+ // One voice registration parsed from the POST /v1/audio/voices JSON body.
+@@ -174,12 +175,24 @@ static bool tts_parse_request(const std::string & body, tts_request & req, std::
+     }
+     req.seed = seed ? yyjson_get_sint(seed) : -1;
+ 
++    yyjson_val * steps = yyjson_obj_get(root, "steps");
++    if (steps && !yyjson_is_int(steps)) {
++        err = "'steps' must be an integer";
++        yyjson_doc_free(doc);
++        return false;
++    }
++    req.steps = steps ? (int) yyjson_get_sint(steps) : 32;
++
+     yyjson_doc_free(doc);
+ 
+     if (req.format != "pcm" && req.format != "wav") {
+         err = "response_format must be 'pcm' or 'wav'";
+         return false;
+     }
++    if (req.steps < 4 || req.steps > 64) {
++        err = "'steps' must be between 4 and 64";
++        return false;
++    }
+     return true;
+ }
+ 
+diff --git a/tools/tts-server.cpp b/tools/tts-server.cpp
+index cf903d0..6b1c8a2 100644
+--- a/tools/tts-server.cpp
++++ b/tools/tts-server.cpp
+@@ -246,6 +246,9 @@ int main(int argc, char ** argv) {
+         // fresh hardware random seed, anything else lands verbatim on
+         // the MaskGIT sampler for reproducible output.
+         p.mg_seed = (req.seed < 0) ? (uint64_t) std::random_device{}() : (uint64_t) req.seed;
++        p.mg_num_step         = req.steps;
++        p.chunk_duration_sec  = 12.0f;
++        p.chunk_threshold_sec = 24.0f;
+ 
+         // Trampoline : the C ABI on_chunk forwards to the C++ sink.
+         const tts_sink * sink_ptr = &sink;

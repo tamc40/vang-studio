@@ -1,0 +1,34 @@
+<Window x:Class="GPUVoiceWpf.PronunciationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cách đọc tiếng Việt" Width="900" Height="610" MinWidth="680" MinHeight="440"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Bg}"
+        Foreground="{StaticResource TextMain}" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="CompactTheme.xaml"/>
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="CÁCH ĐỌC &amp; TỪ ĐIỂN DỰ ÁN" Foreground="{StaticResource PinkLight}" FontWeight="Bold"/>
+        <TextBlock Grid.Row="1" Text="Số tiền, giờ và ngày được đọc rõ hơn. Tên riêng hoặc cụm đặc biệt: thêm một dòng 'chữ gốc => cách đọc'. Văn bản gốc luôn được giữ."
+                   Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,8,0,15"/>
+        <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+            <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <TextBlock Text="TỪ ĐIỂN RIÊNG" Style="{StaticResource SectionTitle}" Margin="0,0,0,7"/>
+                <TextBox x:Name="RulesBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         Padding="11" TextChanged="Rules_Changed"/>
+            </Grid>
+            <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <TextBlock Text="BẢN SẼ GỬI ĐẾN ENGINE" Style="{StaticResource SectionTitle}" Margin="0,0,0,7"/>
+                <TextBox x:Name="PreviewBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" Padding="11"/>
+            </Grid>
+        </Grid>
+        <TextBlock x:Name="ErrorText" Grid.Row="3" Foreground="#EE7777" TextWrapping="Wrap" Margin="0,9,0,0"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Padding="18,8" Margin="0,0,8,0" Click="Cancel_Click"/>
+            <Button x:Name="SaveButton" Content="Áp dụng cho dự án" Style="{StaticResource PrimaryButton}" Padding="18,8" Click="Save_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\GPUVoiceWpf\ScriptParser.cs" Link="ScriptParser.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\PronunciationNormalizer.cs" Link="PronunciationNormalizer.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\VoiceLibraryStore.cs" Link="VoiceLibraryStore.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\ProjectStore.cs" Link="ProjectStore.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\PortableStateStore.cs" Link="PortableStateStore.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\SegmentCache.cs" Link="SegmentCache.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\EnginePerformanceStore.cs" Link="EnginePerformanceStore.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\PcmWaveTools.cs" Link="PcmWaveTools.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\VoiceImportService.cs" Link="VoiceImportService.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\VideoComposer.cs" Link="VideoComposer.cs" />
+    <Compile Include="..\..\GPUVoiceWpf\VideoWorkflowModels.cs" Link="VideoWorkflowModels.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\fixtures\review_xoi_vi.txt" Link="review_xoi_vi.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

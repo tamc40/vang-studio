@@ -1,0 +1,325 @@
+<Window x:Class="GPUVoiceWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Vang Studio" Icon="VangStudio.ico" Width="1360" Height="820" MinWidth="1000" MinHeight="650"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource Bg}" Foreground="{StaticResource TextMain}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        KeyDown="Window_KeyDown" StateChanged="Window_StateChanged">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="10"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="CompactTheme.xaml"/></ResourceDictionary.MergedDictionaries><Style TargetType="Expander"><Setter Property="Foreground" Value="{StaticResource TextMain}"/></Style></ResourceDictionary></Window.Resources>
+
+    <Border Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition x:Name="GenerationTransportRow" Height="128"/></Grid.RowDefinitions>
+
+            <!-- App bar -->
+            <Border Grid.Row="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                <Grid Margin="13,0,7,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource Pink}" BorderThickness="1" Margin="0,0,9,0">
+                                <Viewbox Margin="4"><Canvas Width="32" Height="32"><Path Data="M4,7 L10,25 L16,13 L22,25 L28,7" Stroke="{StaticResource Pink}" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/><Path Data="M22,8 C28,10 28,15 24,18" Stroke="{StaticResource PinkLight}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/></Canvas></Viewbox>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="VANG STUDIO" FontSize="14" FontWeight="Bold"/><TextBlock Text="Giọng riêng · Câu chuyện của bạn" FontSize="9" Foreground="{StaticResource TextMuted}"/></StackPanel>
+                        </StackPanel>
+                    </Grid>
+                    <Button x:Name="InspectorToggleButton" Grid.Column="1" Content="Ẩn cài đặt" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="8,0" VerticalAlignment="Center" Click="ToggleInspector_Click"/>
+                    <Border Grid.Column="2" Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,5" Margin="0,0,6,0" VerticalAlignment="Center" MaxWidth="360"><Grid><StackPanel Orientation="Horizontal" Margin="0,0,28,0"><Ellipse x:Name="DeviceDot" Width="7" Height="7" Fill="{StaticResource Green}" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock x:Name="DeviceText" Text="ĐANG KIỂM TRA ENGINE" Foreground="{StaticResource Green}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></StackPanel><Button x:Name="RetryEngineButton" Content="↻" Style="{StaticResource WindowButton}" Width="24" Height="24" Padding="0" HorizontalAlignment="Right" Visibility="Collapsed" Click="RetryEngine_Click" ToolTip="Thử kết nối lại engine"/></Grid></Border>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="—" Style="{StaticResource WindowButton}" Click="MinimizeWindow_Click" ToolTip="Thu nhỏ"/><Button x:Name="MaximizeButton" Content="□" Style="{StaticResource WindowButton}" Click="MaximizeWindow_Click" ToolTip="Phóng to / khôi phục"/><Button Content="×" Style="{StaticResource CloseWindowButton}" Click="CloseWindow_Click" ToolTip="Đóng"/></StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Workspace pages -->
+            <Border Grid.Row="1" Margin="10,10,10,8" Style="{StaticResource Card}" Padding="10">
+                <TabControl x:Name="RightTabs" Style="{StaticResource ModernTabControl}" TabStripPlacement="Left" SelectionChanged="WorkspaceTabs_SelectionChanged">
+                    <TabItem Header="✦  Tạo giọng" Style="{StaticResource ModernNavItem}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="560"/><ColumnDefinition x:Name="InspectorGap" Width="9"/><ColumnDefinition x:Name="InspectorColumn" Width="306"/></Grid.ColumnDefinitions>
+
+                            <!-- Main editor -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <Grid Margin="2,0,2,9">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="KỊCH BẢN" Style="{StaticResource SectionTitle}"/><TextBlock Text="Nội dung cần đọc" FontSize="19" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom"><Button Content="Dán" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0" Click="Paste_Click"/><Button Content="Mở TXT" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0" Click="OpenText_Click"/><Button Content="Lưu TXT" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0" Click="SaveText_Click"/><Button Content="Kiểm tra" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0" Click="CheckScript_Click" ToolTip="Đếm đoạn và xem cảnh báo dấu câu/tag"/><Button Content="Mới" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0" Click="NewVoiceProject_Click"/><Button Content="Lưu thành" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="4,0,0,0" Click="SaveVoiceProjectAs_Click"/></StackPanel>
+                                </Grid>
+                                <Border Grid.Row="1" Background="{StaticResource Input}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="1"><TextBox x:Name="ScriptBox" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" FontSize="16" Padding="16" TextChanged="ScriptBox_TextChanged" Text="[happy] Xin chào mọi người! Đây là một đoạn mẫu để thử giọng đọc tiếng Việt."/></Border>
+                                <Grid Grid.Row="2" Margin="3,7,3,0"><TextBlock Text="Tự nghỉ theo . ? ! … · sửa cụm IN HOA khi đọc · Ctrl+Enter: thử phần chọn" Foreground="{StaticResource TextMuted}" FontSize="9" TextTrimming="CharacterEllipsis" Margin="0,0,120,0"/><TextBlock x:Name="CharCount" Text="0 ký tự" Foreground="{StaticResource TextMuted}" FontSize="9" HorizontalAlignment="Right"/></Grid>
+                            </Grid>
+
+                            <!-- Collapsible settings dock -->
+                            <Border x:Name="InspectorPanel" Grid.Column="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="11">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
+                                        <Grid><StackPanel><TextBlock Text="CÀI ĐẶT BẢN ĐỌC" Style="{StaticResource SectionTitle}"/><TextBlock Text="Giọng, cảm xúc và chất lượng" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel><TextBlock Text="● SẴN SÀNG" Foreground="{StaticResource Green}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top"/></Grid>
+
+                                        <TextBlock Text="GIỌNG" Style="{StaticResource SectionTitle}" Margin="0,14,0,5"/>
+                                        <ComboBox x:Name="VoiceSelector" Height="34" SelectionChanged="VoiceSelector_SelectionChanged"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                                        <TextBlock x:Name="VoiceInfoText" Text="Chọn giọng để xem thông tin" Foreground="{StaticResource TextMuted}" FontSize="9" TextWrapping="Wrap" Margin="1,5,1,6"/>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Button x:Name="ListenVoiceButton" Content="▶ Nghe mẫu" Style="{StaticResource SecondaryButton}" Margin="0,0,3,0" Click="ListenVoice_Click"/><Button x:Name="AddVoiceButton" Grid.Column="1" Content="＋ Thêm giọng" Style="{StaticResource SecondaryButton}" Margin="3,0,0,0" Click="AddVoice_Click"/></Grid>
+                                        <Button Content="Cách đọc &amp; từ điển dự án" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Click="Pronunciation_Click" ToolTip="Xem câu sẽ gửi engine và đặt cách đọc cho tên riêng"/>
+
+                                        <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                        <Grid><StackPanel><TextBlock Text="DỰ ÁN" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="ProjectTitleText" Text="Bản nháp tự động" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/></StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Mở" Style="{StaticResource SecondaryButton}" Padding="9,5" Margin="0,0,4,0" Click="OpenProject_Click"/><Button Content="Lưu" Style="{StaticResource SecondaryButton}" Padding="9,5" Click="SaveProject_Click"/></StackPanel></Grid>
+
+                                        <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                        <Grid><TextBlock Text="BIỂU CẢM" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><CheckBox x:Name="TagModeToggle" Content="Đọc tag" IsChecked="True" Margin="0,0,8,0" VerticalAlignment="Center"/><ComboBox x:Name="TagStrengthBox" SelectedIndex="1" Width="76"><ComboBoxItem Content="Nhẹ" Tag="0.65"/><ComboBoxItem Content="Vừa" Tag="1.0"/><ComboBoxItem Content="Mạnh" Tag="1.35"/></ComboBox></StackPanel></Grid>
+                                        <WrapPanel Margin="0,7,0,0"><Button Content="Vui" Tag="happy" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Hào hứng" Tag="excited" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Tinh nghịch" Tag="playful" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Tự tin" Tag="confident" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Kịch tính" Tag="dramatic" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Thì thầm" Tag="whispering" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Cười · thử nghiệm" Tag="laughter" ToolTip="Gửi cue [laughter] gốc tới OmniVoice" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,5,5" Click="InsertTag_Click"/><Button Content="Thở dài · thử nghiệm" Tag="sigh" ToolTip="Gửi cue [sigh] gốc tới OmniVoice" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,0,5" Click="InsertTag_Click"/></WrapPanel>
+
+                                        <TextBlock Text="CHẤT GIỌNG" Style="{StaticResource SectionTitle}" Margin="0,8,0,5"/>
+                                        <ComboBox x:Name="StyleBox" SelectedIndex="0"><ComboBoxItem Content="Giữ nguyên âm mẫu" Tag=""/><ComboBoxItem Content="Nói thì thầm" Tag="whisper"/><ComboBoxItem Content="Hạ tông giọng" Tag="low pitch"/><ComboBoxItem Content="Nâng tông giọng" Tag="high pitch"/><ComboBoxItem Content="Tông rất thấp" Tag="very low pitch"/><ComboBoxItem Content="Tông rất cao" Tag="very high pitch"/></ComboBox>
+
+                                        <TextBlock Text="CHẤT LƯỢNG" Style="{StaticResource SectionTitle}" Margin="0,11,0,5"/>
+                                        <UniformGrid Columns="2" Rows="2"><RadioButton x:Name="TurboQuality" Content="Turbo · 12" Tag="12" Style="{StaticResource QualityToggle}" GroupName="Quality" Margin="0,0,3,4"/><RadioButton x:Name="FastQuality" Content="Nhanh · 16" Tag="16" Style="{StaticResource QualityToggle}" GroupName="Quality" Margin="3,0,0,4"/><RadioButton x:Name="BalancedQuality" Content="Cân bằng · 24" Tag="24" IsChecked="True" Style="{StaticResource QualityToggle}" GroupName="Quality" Margin="0,0,3,0"/><RadioButton x:Name="BestQuality" Content="Đẹp · 32" Tag="32" Style="{StaticResource QualityToggle}" GroupName="Quality" Margin="3,0,0,0"/></UniformGrid>
+
+                                        <Grid Margin="0,11,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions><StackPanel Margin="0,0,10,0"><Grid Margin="0,0,0,4"><TextBlock Text="TỐC ĐỘ" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="SpeedValue" Text="1.00×" Foreground="{StaticResource PinkLight}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right"/></Grid><Slider x:Name="SpeedSlider" Minimum="0.75" Maximum="1.25" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SpeedSlider_ValueChanged"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="SEED" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/><TextBox x:Name="SeedBox" Text="42" Padding="8,5"/></StackPanel></Grid>
+                                        <CheckBox x:Name="EarlyPlaybackToggle" Content="Nghe câu đầu ngay khi xong" IsChecked="True" Margin="1,10,0,0" ToolTip="GPU tiếp tục tạo các câu sau trong lúc câu đầu được phát"/>
+
+                                        <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                        <TextBlock Text="TỆP &amp; PHỤC HỒI" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                                        <Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Button Content="Mở thư mục WAV" Style="{StaticResource SecondaryButton}" Margin="0,0,3,3" Click="OpenFolder_Click"/><Button x:Name="ExportButton" Grid.Column="1" Content="Xuất file" Style="{StaticResource SecondaryButton}" Margin="3,0,0,3" IsEnabled="False" Click="Export_Click"/><Button Grid.Row="1" Content="Mở phục hồi" Style="{StaticResource SecondaryButton}" Margin="0,3,3,0" Click="OpenRecovery_Click"/><Button x:Name="ResumeJobButton" Grid.Row="1" Grid.Column="1" Content="Tiếp tục" Style="{StaticResource SecondaryButton}" Margin="3,3,0,0" Click="ResumeJob_Click"/></Grid>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="☷  Sửa từng câu" Style="{StaticResource ModernNavItem}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Grid Margin="2,0,0,9"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="TAKE TỪNG CÂU" Style="{StaticResource SectionTitle}"/><TextBlock Text="Tạo lại một câu, nghe A/B rồi chọn bản dùng" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel><TextBlock Grid.Column="1" Text="Mỗi take giữ seed · giọng · engine" Foreground="{StaticResource TextMuted}" FontSize="10" VerticalAlignment="Bottom"/></Grid>
+                            <ListBox x:Name="SegmentList" Grid.Row="1" SelectionChanged="SegmentList_SelectionChanged">
+                                <ListBox.ItemTemplate><DataTemplate><Grid Margin="8,7"><Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition/><ColumnDefinition Width="150"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions><Border Width="27" Height="27" CornerRadius="7" Background="{StaticResource AccentSoft}" VerticalAlignment="Top"><TextBlock Text="{Binding Index}" Foreground="{StaticResource PinkLight}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Grid.Column="1"><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Tag}" Foreground="{StaticResource PinkLight}" FontSize="9" FontWeight="SemiBold"/><TextBlock Text="  ·  " Foreground="{StaticResource TextMuted}"/><TextBlock Text="{Binding TakeSummary}" Foreground="{StaticResource Green}" FontSize="9" FontWeight="SemiBold"/></StackPanel><TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,3,12,0"/><Grid Margin="0,4,12,0"><Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="CÁCH ĐỌC" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding EngineText, UpdateSourceTrigger=PropertyChanged}" FontSize="10" Padding="6,3" ToolTip="Văn bản thực gửi engine; sửa cách đọc mà vẫn giữ phụ đề gốc"/></Grid></StackPanel><TextBlock Grid.Column="2" Text="{Binding SelectedTakeSummary}" Foreground="{StaticResource TextMuted}" FontSize="10" TextWrapping="Wrap" VerticalAlignment="Center" Margin="5"/><StackPanel Grid.Column="3" VerticalAlignment="Center"><TextBlock Text="NGHỈ SAU (MS)" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/><TextBox Text="{Binding PauseAfterMs, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Center" Margin="4,4,4,0"/></StackPanel></Grid></DataTemplate></ListBox.ItemTemplate>
+                            </ListBox>
+                            <Border Grid.Row="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="9" Padding="9" Margin="0,8,0,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="SegmentTakeStatusText" Text="Chọn một câu để tạo và so sánh take." Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Content="◀" ToolTip="Take trước" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,5,0" Click="PreviousTake_Click"/><Button Content="▶ Nghe take" Style="{StaticResource SecondaryButton}" Padding="11,5" Margin="0,0,5,0" Click="PlaySegmentTake_Click"/><Button Content="▶" ToolTip="Take sau" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,8,0" Click="NextTake_Click"/><Button Content="✓ Dùng take này" Style="{StaticResource SecondaryButton}" Padding="11,5" Margin="0,0,8,0" Click="SelectSegmentTake_Click"/><Button Content="＋ Tạo take mới" Style="{StaticResource PrimaryButton}" Padding="13,5" Margin="0,0,8,0" Click="PreviewSegment_Click"/><Button Content="Dựng toàn bài" Style="{StaticResource SecondaryButton}" Padding="13,5" Click="BuildSelectedTakes_Click"/></StackPanel></Grid></Border>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Video compositing remains in the source for backward compatibility,
+                         but the primary product is voice-only; keep the novice UI focused. -->
+                    <TabItem Header="Video" Visibility="Collapsed" Style="{StaticResource ModernNavItem}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="148"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+                            <Grid Margin="2,0,2,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel><TextBlock Text="VIDEO REVIEW" Style="{StaticResource SectionTitle}"/><TextBlock Text="Lồng từng câu vào đúng cảnh — thao tác một chạm" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                    <Button Content="Mới" Style="{StaticResource SecondaryButton}" Padding="9,4" Margin="0,0,4,0" Click="NewVideoProject_Click"/>
+                                    <Button Content="Mở" Style="{StaticResource SecondaryButton}" Padding="9,4" Margin="0,0,4,0" Click="OpenVideoProject_Click"/>
+                                    <Button Content="Lưu" Style="{StaticResource SecondaryButton}" Padding="9,4" Margin="0,0,4,0" Click="SaveVideoProject_Click"/>
+                                    <Button Content="Lưu thành" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="SaveAsVideoProject_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Grid.Row="1" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="9" Padding="8,6" Margin="0,0,0,8">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="VideoStepSourceText" Text="1  Chọn video" Foreground="{StaticResource PinkLight}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="VideoStepVoiceText" Grid.Column="1" Text="2  Chọn giọng" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="VideoStepSceneText" Grid.Column="2" Text="3  Đặt câu vào cảnh" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="VideoStepPreviewText" Grid.Column="3" Text="4  Xem trước &amp; xuất" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="10">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+                                        <TextBlock Text="BƯỚC 1 · CHỌN NGUỒN" Style="{StaticResource SectionTitle}"/>
+                                        <Border Background="#0D2135" CornerRadius="8" Padding="8" Margin="0,6,0,0"><StackPanel><Grid><TextBlock Text="VIDEO ĐÃ DỰNG" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="VideoSourceInfoText" Text="MP4 / MOV / MKV" Foreground="{StaticResource TextMuted}" FontSize="8" HorizontalAlignment="Right" MaxWidth="105" TextTrimming="CharacterEllipsis"/></Grid><TextBlock x:Name="VideoSourceNameText" Text="Chưa chọn video" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/><Button Content="Chọn video CapCut xuất ra" Style="{StaticResource PrimaryButton}" Padding="7,5" Margin="0,5,0,0" Click="ChooseVideo_Click"/><TextBlock Text="Chỉ một video hoàn chỉnh. Hình, cảnh và nhạc đã dựng sẵn trong CapCut." Foreground="{StaticResource TextMuted}" FontSize="9" TextWrapping="Wrap" Margin="0,6,0,0"/><ListBox x:Name="VideoMediaBinList" Height="0" Visibility="Collapsed" IsHitTestVisible="False" Margin="0"/><TextBlock x:Name="VideoMusicNameText" Text="" Visibility="Collapsed"/><Button Content="" Visibility="Collapsed" Click="ChooseVideoMusic_Click"/></StackPanel></Border>
+                                        <Border Background="#0D2135" CornerRadius="8" Padding="8" Margin="0,6,0,0"><StackPanel><Grid><TextBlock Text="GIỌNG ĐỌC" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="VideoVoiceInfoText" Text="WAV" Foreground="{StaticResource TextMuted}" FontSize="9" HorizontalAlignment="Right" MaxWidth="105" TextTrimming="CharacterEllipsis"/></Grid><TextBlock x:Name="VideoVoiceNameText" Text="Chưa chọn bản đọc" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/><StackPanel Margin="0,5,0,0"><Button Content="Dùng bản đọc hiện tại" Style="{StaticResource PrimaryButton}" Padding="7,5" Click="UseLatestVoiceForVideo_Click" ToolTip="Nạp WAV đang chọn trong workspace Tạo giọng"/><Button Content="Chọn WAV khác" Style="{StaticResource SecondaryButton}" Padding="7,5" Margin="0,4,0,0" Click="ChooseVideoVoice_Click"/></StackPanel></StackPanel></Border>
+                                        <TextBlock x:Name="VideoNarrationCueHint" Text="Chọn bản đọc đã tạo, rồi dừng video và đặt từng câu đúng cảnh." Foreground="#83DCE8" FontSize="9" TextWrapping="Wrap" Margin="2,7,2,0"/>
+                                    </StackPanel></ScrollViewer>
+                                </Border>
+
+                                <Border Grid.Column="2" Background="{StaticResource Bg}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+                                    <Grid>
+                                        <MediaElement x:Name="VideoPreviewElement" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform" ScrubbingEnabled="True" MediaOpened="VideoPreview_MediaOpened" MediaEnded="VideoPreview_MediaEnded" MediaFailed="VideoPreview_MediaFailed"/>
+                                        <StackPanel x:Name="VideoEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Text="▣" FontSize="38" Foreground="{StaticResource Pink}" HorizontalAlignment="Center"/><TextBlock Text="Chọn video để bắt đầu" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"/><TextBlock Text="Sau đó dừng video đúng cảnh muốn đặt lời" Foreground="{StaticResource TextMuted}" FontSize="10" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
+                                        <Border VerticalAlignment="Bottom" Background="#E607111D" Padding="9,7"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Button x:Name="VideoPlayButton" Content="▶" Style="{StaticResource SecondaryButton}" Width="38" Padding="5" IsEnabled="False" Click="VideoPlay_Click"/><Button x:Name="VideoStopButton" Content="■" Style="{StaticResource SecondaryButton}" Width="38" Padding="5" Margin="5,0,0,0" IsEnabled="False" Click="VideoStop_Click"/></StackPanel><Slider x:Name="VideoSeekSlider" Grid.Column="1" Minimum="0" Maximum="1" Value="0" Margin="10,0" VerticalAlignment="Center" PreviewMouseLeftButtonUp="VideoSeekSlider_MouseUp"/><TextBlock x:Name="VideoPlaybackTimeText" Grid.Column="2" Text="00:00 / 00:00" Foreground="{StaticResource TextMuted}" FontSize="9" VerticalAlignment="Center"/></Grid></Border>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Column="4" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="10">
+                                    <Grid><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,4,0">
+                                            <TextBlock Text="BƯỚC 2 · ĐẶT LỜI" Style="{StaticResource SectionTitle}"/>
+                                            <TextBlock x:Name="VideoWorkflowHintText" Text="Chọn video và giọng đọc trước." Foreground="#83DCE8" FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,7"/>
+                                            <TextBlock Text="TÌM CÂU" Style="{StaticResource SectionTitle}" Margin="0,2,0,3"/><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="VideoCueSearchBox" MinHeight="30" Padding="7,4" TextChanged="VideoCueSearchBox_TextChanged" ToolTip="Tìm câu theo nội dung"/><CheckBox x:Name="VideoUnplacedOnlyToggle" Grid.Column="1" Content="Chưa đặt" Margin="7,0,0,0" VerticalAlignment="Center" Checked="VideoCueFilterToggle_Changed" Unchecked="VideoCueFilterToggle_Changed"/></Grid>
+                                            <TextBlock x:Name="VideoCueCountText" Text="0/0 câu đã đặt" Foreground="{StaticResource TextMuted}" FontSize="10" Margin="2,4,0,2"/>
+                                            <ComboBox x:Name="VideoNarrationCueList" MinHeight="42" SelectionChanged="VideoNarrationCueList_SelectionChanged">
+                                                <ComboBox.ItemTemplate><DataTemplate><Grid Margin="3"><Grid.ColumnDefinitions><ColumnDefinition Width="43"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="{Binding StartLabel}" Foreground="{StaticResource PinkLight}" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"/><StackPanel Grid.Column="1"><TextBlock Text="{Binding Text}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding DetailLabel}" Foreground="{StaticResource TextMuted}" FontSize="9"/></StackPanel></Grid></DataTemplate></ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <Button x:Name="QuickPlaceCueButton" Content="＋ Đặt câu tại con trỏ" Style="{StaticResource PrimaryButton}" Margin="0,7,0,0" IsEnabled="False" Click="QuickPlaceCueAtPlayhead_Click" ToolTip="Tự dùng thời lượng câu và chuyển sang câu tiếp theo"/>
+                                            <Button x:Name="PlaceWholeNarrationButton" Content="Hoặc đặt cả bài từ đây" Style="{StaticResource SecondaryButton}" Margin="0,4,0,0" IsEnabled="False" Click="PlaceWholeNarrationAtPlayhead_Click"/>
+
+                                            <TextBlock Text="CÂU ĐÃ ĐẶT" Style="{StaticResource SectionTitle}" Margin="0,11,0,4"/>
+                                            <ListBox x:Name="VideoSceneList" Height="88" SelectionChanged="VideoSceneList_SelectionChanged">
+                                                <ListBox.ItemTemplate><DataTemplate><Grid Margin="5,3"><Grid.ColumnDefinitions><ColumnDefinition Width="53"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="{Binding RangeLabel}" Foreground="{StaticResource PinkLight}" FontSize="9" FontWeight="SemiBold"/><StackPanel Grid.Column="1"><TextBlock Text="{Binding Text}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding FitLabel}" Foreground="{Binding FitBrush}" FontSize="9"/></StackPanel></Grid></DataTemplate></ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <UniformGrid Columns="3" Margin="0,5,0,0"><Button Content="▶ Thử" Style="{StaticResource SecondaryButton}" Padding="4" Margin="0,0,2,0" Click="PlaySelectedScene_Click"/><Button Content="Tới cảnh" Style="{StaticResource SecondaryButton}" Padding="4" Margin="2,0" Click="GoToSelectedScene_Click"/><Button Content="Xóa" Style="{StaticResource SecondaryButton}" Padding="4" Margin="2,0,0,0" Click="RemoveSelectedScene_Click"/></UniformGrid>
+                                            <Grid Margin="0,5,0,0"><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Button Content="−0,1 s" Style="{StaticResource SecondaryButton}" Padding="4" Tag="-100" Click="NudgeSelectedScene_Click" Margin="0,0,2,2"/><Button Content="+0,1 s" Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="4" Tag="100" Click="NudgeSelectedScene_Click" Margin="2,0,0,2"/><Button Content="Đưa tới con trỏ" Grid.Row="1" Style="{StaticResource SecondaryButton}" Padding="4" Click="MoveSelectedSceneToPlayhead_Click" Margin="0,2,2,0"/><Button Content="Gỡ khỏi video" Grid.Row="1" Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="4" Click="RemoveSelectedScene_Click" Margin="2,2,0,0"/></Grid>
+
+                                            <TextBlock Text="CAPTION / SRT" Style="{StaticResource SectionTitle}" Margin="0,11,0,4" Visibility="Collapsed"/>
+                                            <ListBox x:Name="VideoCaptionList" Height="72" Visibility="Collapsed" SelectionChanged="VideoCaptionList_SelectionChanged">
+                                                <ListBox.ItemTemplate><DataTemplate><Grid Margin="4,2"><Grid.ColumnDefinitions><ColumnDefinition Width="76"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="{Binding RangeLabel}" Foreground="{StaticResource PinkLight}" FontSize="9"/><TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" FontSize="10" ToolTip="{Binding Text}"/></Grid></DataTemplate></ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <Grid Margin="0,5,0,0" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition/><ColumnDefinition Width="78"/></Grid.ColumnDefinitions><TextBox x:Name="VideoCaptionStartBox" Grid.Column="0" ToolTip="Bắt đầu (ms)" Padding="4"/><TextBox x:Name="VideoCaptionTextBox" Grid.Column="1" Margin="4,0" ToolTip="Nội dung caption" Padding="4"/><TextBox x:Name="VideoCaptionDurationBox" Grid.Column="2" ToolTip="Thời lượng (ms)" Padding="4"/></Grid>
+                                            <Button x:Name="ApplyCaptionEditButton" Content="Cập nhật caption" Style="{StaticResource SecondaryButton}" Margin="0,4,0,0" Click="ApplyCaptionEdit_Click" IsEnabled="False" Visibility="Collapsed"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed"><Button Content="Nhập SRT" Style="{StaticResource SecondaryButton}" Padding="7,4" Click="ImportVideoSrt_Click"/><Button Content="Xuất SRT" Style="{StaticResource SecondaryButton}" Padding="7,4" Margin="5,0,0,0" Click="ExportVideoSrt_Click"/></StackPanel>
+
+                                            <Expander Header="Căn khoảng cảnh chính xác" Margin="0,8,0,0"><StackPanel Margin="0,6,0,0"><UniformGrid Columns="2"><Button Content="[  Đầu cảnh" Style="{StaticResource SecondaryButton}" Padding="5" Margin="0,0,3,0" Click="MarkSceneIn_Click"/><Button Content="Cuối cảnh  ]" Style="{StaticResource SecondaryButton}" Padding="5" Margin="3,0,0,0" Click="MarkSceneOut_Click"/></UniformGrid><TextBlock x:Name="VideoSceneRangeText" Text="Chưa đánh dấu khoảng cảnh" Foreground="{StaticResource TextMuted}" FontSize="9" TextWrapping="Wrap" Margin="0,5,0,0"/><Button x:Name="AddCueToSceneButton" Content="Đặt vào khoảng đã đánh dấu" Style="{StaticResource SecondaryButton}" Margin="0,5,0,0" IsEnabled="False" Click="AddCueToScene_Click"/></StackPanel></Expander>
+
+                                            <Expander Header="Âm thanh và chế độ cả bài" Margin="0,5,0,2"><StackPanel Margin="0,6,0,0"><Grid><TextBlock Text="Bắt đầu cả bài" FontWeight="SemiBold"/><TextBlock x:Name="VideoVoiceOffsetText" Text="00:00.000" Foreground="{StaticResource PinkLight}" FontWeight="Bold" HorizontalAlignment="Right"/></Grid><Slider x:Name="VideoVoiceOffsetSlider" Minimum="0" Maximum="60" Value="0" TickFrequency="0.1" ValueChanged="VideoVoiceOffsetSlider_ValueChanged"/><UniformGrid Columns="4" Margin="0,4,0,0"><Button Content="−1s" Tag="-1000" Style="{StaticResource SecondaryButton}" Padding="3" Margin="0,0,2,0" Click="NudgeVideoVoice_Click"/><Button Content="−0,1" Tag="-100" Style="{StaticResource SecondaryButton}" Padding="3" Margin="1,0" Click="NudgeVideoVoice_Click"/><Button Content="+0,1" Tag="100" Style="{StaticResource SecondaryButton}" Padding="3" Margin="1,0" Click="NudgeVideoVoice_Click"/><Button Content="+1s" Tag="1000" Style="{StaticResource SecondaryButton}" Padding="3" Margin="2,0,0,0" Click="NudgeVideoVoice_Click"/></UniformGrid><Button Content="Đặt cả bài tại con trỏ" Style="{StaticResource SecondaryButton}" Margin="0,4,0,0" Click="PlaceVoiceAtPlayhead_Click"/><Button x:Name="AlignCueAtPlayheadButton" Content="Dịch cả bài theo câu đang chọn" Style="{StaticResource SecondaryButton}" Margin="0,4,0,0" IsEnabled="False" Click="AlignCueAtPlayhead_Click"/><CheckBox x:Name="KeepOriginalAudioToggle" Content="Giữ tiếng video gốc" IsChecked="True" Margin="0,8,0,0" Checked="VideoMixSetting_Changed" Unchecked="VideoMixSetting_Changed"/><CheckBox x:Name="DuckOriginalAudioToggle" Content="Tự hạ tiếng gốc khi có lời" IsChecked="True" Margin="0,5,0,0" Checked="VideoMixSetting_Changed" Unchecked="VideoMixSetting_Changed"/><Grid Margin="0,7,0,2"><TextBlock Text="TIẾNG GỐC" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="OriginalVolumeText" Text="25%" Foreground="{StaticResource PinkLight}" HorizontalAlignment="Right" FontSize="9"/></Grid><Slider x:Name="OriginalVolumeSlider" Minimum="0" Maximum="1" Value="0.25" TickFrequency="0.05" ValueChanged="VideoMixSlider_ValueChanged"/><Grid Margin="0,7,0,2"><TextBlock Text="GIỌNG ĐỌC" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="VoiceVolumeText" Text="100%" Foreground="{StaticResource PinkLight}" HorizontalAlignment="Right" FontSize="9"/></Grid><Slider x:Name="VoiceVolumeSlider" Minimum="0" Maximum="1.5" Value="1" TickFrequency="0.05" ValueChanged="VideoMixSlider_ValueChanged"/></StackPanel></Expander>
+                                        </StackPanel></ScrollViewer>
+                                        <StackPanel Grid.Row="1" Margin="0,7,0,0"><Button x:Name="RenderVideoPreviewButton" Content="▶ Nghe thử đoạn đang chọn" Style="{StaticResource PrimaryButton}" Click="RenderVideoPreview_Click" ToolTip="Tạo một đoạn xem thử có giọng đọc và tiếng nền để kiểm tra căn mốc"/><Button x:Name="CancelVideoRenderButton" Content="Hủy tác vụ" Style="{StaticResource DangerButton}" Margin="0,5,0,0" Visibility="Collapsed" Click="CancelVideoRender_Click"/></StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Border Grid.Row="3" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Margin="0,8,0,0" Padding="9">
+                                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <Grid><TextBlock Text="TIMELINE · nhấp để tua / kéo câu" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="VideoTimelineScaleText" Text="Video và voice chưa được chọn" Foreground="{StaticResource TextMuted}" FontSize="9" HorizontalAlignment="Right"/></Grid>
+                                    <DockPanel Grid.Row="1" Margin="0,5,0,0" LastChildFill="False">
+                                        <Button Content="↶" ToolTip="Hoàn tác timeline" Style="{StaticResource SecondaryButton}" Padding="8,2" Click="UndoVideo_Click"/>
+                                        <Button Content="↷" ToolTip="Làm lại timeline" Style="{StaticResource SecondaryButton}" Padding="8,2" Margin="4,0,8,0" Click="RedoVideo_Click"/>
+                                        <Button Content="−" ToolTip="Thu nhỏ timeline" Style="{StaticResource SecondaryButton}" Padding="8,2" Click="VideoTimelineZoomOut_Click"/>
+                                        <Slider x:Name="VideoTimelineZoomSlider" Width="130" Minimum="0.25" Maximum="8" Value="1" TickFrequency="0.25" IsSnapToTickEnabled="False" Margin="6,0" VerticalAlignment="Center" ValueChanged="VideoTimelineZoom_ValueChanged" ToolTip="Thu phóng timeline"/>
+                                        <Button Content="+" ToolTip="Phóng to timeline" Style="{StaticResource SecondaryButton}" Padding="8,2" Margin="0,0,8,0" Click="VideoTimelineZoomIn_Click"/>
+                                        <Button Content="Vừa khung" ToolTip="Hiển thị toàn bộ timeline" Style="{StaticResource SecondaryButton}" Padding="8,2" Margin="0,0,8,0" Click="VideoTimelineFit_Click"/>
+                                        <Button Content="Đặt I" ToolTip="Đặt marker đầu cảnh tại playhead" Style="{StaticResource SecondaryButton}" Padding="8,2" Margin="0,0,3,0" Click="MarkSceneIn_Click"/>
+                                        <Button Content="Đặt O" ToolTip="Đặt marker cuối cảnh tại playhead" Style="{StaticResource SecondaryButton}" Padding="8,2" Click="MarkSceneOut_Click"/>
+                                    </DockPanel>
+                                    <Canvas x:Name="VideoTrackCanvas" Grid.Row="2" Height="27" Background="#0B1A2B" Margin="0,6,0,2" SizeChanged="VideoTimelineCanvas_SizeChanged" MouseLeftButtonDown="VideoTimelineCanvas_MouseLeftButtonDown" MouseMove="VideoTimelineCanvas_MouseMove" MouseLeftButtonUp="VideoTimelineCanvas_MouseLeftButtonUp" MouseWheel="VideoTimelineCanvas_MouseWheel"/>
+                                    <Canvas x:Name="VideoVoiceTrackCanvas" Grid.Row="3" Height="27" Background="#0B1A2B" Margin="0,2,0,0" SizeChanged="VideoTimelineCanvas_SizeChanged" MouseLeftButtonDown="VideoTimelineCanvas_MouseLeftButtonDown" MouseMove="VideoTimelineCanvas_MouseMove" MouseLeftButtonUp="VideoTimelineCanvas_MouseLeftButtonUp" MouseWheel="VideoTimelineCanvas_MouseWheel"/>
+                                </Grid>
+                            </Border>
+
+                            <Grid Grid.Row="4" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel><TextBlock x:Name="VideoRenderStatusText" Text="Chọn video và bản đọc để bắt đầu." FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><ProgressBar x:Name="VideoRenderProgress" Minimum="0" Maximum="100" Height="5" Margin="0,5,10,0" Style="{StaticResource PinkProgress}"/></StackPanel>
+                                <Button x:Name="OpenVideoOutputButton" Grid.Column="1" Content="Mở thư mục video" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,7,0" Click="OpenVideoOutput_Click"/>
+                                <StackPanel Grid.Column="2"><Button x:Name="ExportVideoButton" Content="Xuất video có giọng" Style="{StaticResource PrimaryButton}" Padding="18,6" IsEnabled="False" Click="ExportVideo_Click"/><Button x:Name="ExportVideoSrtButton" Content="Xuất phụ đề SRT" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="0,4,0,0" Click="ExportVideoSrt_Click" Visibility="Collapsed"/></StackPanel>
+                            </Grid>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="GenerationQueueTab" Header="☰  Hàng đợi" Style="{StaticResource ModernNavItem}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Margin="2,0,0,12">
+                                <TextBlock Text="Hàng đợi tạo giọng" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="QueueSummaryText" Style="{StaticResource HelpBody}"
+                                           TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button x:Name="ContinueQueueButton" Content="Chạy hàng đợi" Style="{StaticResource PrimaryButton}"
+                                        Click="ContinueQueue_Click" IsEnabled="False" Margin="0,0,8,0"/>
+                                <Button x:Name="ClearQueueButton" Content="Bỏ các bài đang chờ" Style="{StaticResource SecondaryButton}"
+                                        Click="ClearQueue_Click" IsEnabled="False"/>
+                            </StackPanel>
+                            <ListBox x:Name="GenerationQueueList" Grid.Row="2">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="8,5">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Details}" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Bỏ khỏi hàng đợi" Style="{StaticResource SecondaryButton}"
+                                                    Click="RemoveQueuedGeneration_Click" CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="VoiceHistoryTab" Header="◷  Lịch sử" Style="{StaticResource ModernNavItem}">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions><StackPanel Margin="2,0,0,9"><TextBlock Text="LỊCH SỬ" Style="{StaticResource SectionTitle}"/><TextBlock Text="Các bản WAV gần đây" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0"/><TextBlock Text="Nhấp đúp một bản để nghe lại hoặc xuất đúng bản đang chọn." Style="{StaticResource HelpBody}" FontSize="12" Margin="0,4,0,0"/></StackPanel><Grid Grid.Row="1" Margin="0,0,0,9"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="HistorySearchBox" Height="34" Padding="10,6" ToolTip="Tìm theo tên tệp" TextChanged="HistorySearch_Changed"/><Button Grid.Column="1" Content="Mở thư mục WAV" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="8,0,0,0" Click="OpenFolder_Click"/></Grid><ListBox x:Name="HistoryList" Grid.Row="2" MouseDoubleClick="History_DoubleClick" SelectionChanged="History_SelectionChanged"><ListBox.ItemTemplate><DataTemplate><Grid Margin="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="Nhấp đúp để nghe" Foreground="{StaticResource TextMuted}" FontSize="10" Margin="0,3,0,0"/></StackPanel><TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="{StaticResource TextMuted}" FontSize="10" Margin="10,0,0,0" VerticalAlignment="Center"/></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
+                    </TabItem>
+
+                    <TabItem Header="⚡  Hiệu năng" Style="{StaticResource ModernNavItem}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                <Button x:Name="SwitchCpuButton" Content="Chạy bằng CPU" Style="{StaticResource SecondaryButton}"
+                                        Click="SwitchCpu_Click" ToolTip="Dùng khi GPU gặp lỗi. Tạo giọng trên CPU có thể chậm hơn."/>
+                                <Button x:Name="SwitchEngineButton" Content="Dùng engine trước" Style="{StaticResource SecondaryButton}"
+                                        Margin="8,0,0,0" Click="SwitchEngine_Click"
+                                        ToolTip="Đổi engine để so cách đọc hoặc khi bản mới gặp lỗi."/>
+                            </StackPanel>
+                        <Grid MaxWidth="760" HorizontalAlignment="Center"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><StackPanel Margin="2,0,0,12"><TextBlock Text="HIỆU NĂNG ENGINE" Style="{StaticResource SectionTitle}"/><TextBlock Text="Đo trực tiếp trên máy để chọn backend và chế độ phù hợp" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel><Border Grid.Row="1" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="12"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="240"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="CHẾ ĐỘ ĐANG DÙNG" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="EffectiveEngineText" Text="Tự động · backend phù hợp" Foreground="{StaticResource PinkLight}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel><ComboBox x:Name="EngineModeBox" Grid.Column="1" VerticalAlignment="Center" SelectionChanged="EngineModeBox_SelectionChanged"><ComboBoxItem Content="Tự động · GPU phù hợp" Tag="Auto"/><ComboBoxItem Content="Backend mặc định" Tag="VulkanDefault"/><ComboBoxItem Content="Backend mặc định · no-FA" Tag="VulkanNoFlashAttention"/></ComboBox></Grid></Border><Button x:Name="BenchmarkButton" Grid.Row="2" Content="⚡ ĐO VÀ TỰ CHỌN CẤU HÌNH" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Width="300" Margin="0,13,0,0" Click="BenchmarkEngine_Click"/><ProgressBar x:Name="BenchmarkProgress" Grid.Row="2" Style="{StaticResource PinkProgress}" VerticalAlignment="Bottom" Margin="0,0,0,-9" Minimum="0" Maximum="100"/><Grid Grid.Row="3" Margin="0,20,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,6,0"><StackPanel><TextBlock Text="BACKEND MẶC ĐỊNH" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="BenchmarkDefaultText" Text="—" FontSize="22" FontWeight="Bold" Margin="0,7,0,0"/><TextBlock Text="Chế độ tăng tốc mặc định" Foreground="{StaticResource TextMuted}" FontSize="10"/></StackPanel></Border><Border Grid.Column="1" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="6,0,0,0"><StackPanel><TextBlock Text="BACKEND · NO-FA" Style="{StaticResource SectionTitle}"/><TextBlock x:Name="BenchmarkNoFaText" Text="—" FontSize="22" FontWeight="Bold" Margin="0,7,0,0"/><TextBlock Text="Tùy thuộc GPU/runtime" Foreground="{StaticResource TextMuted}" FontSize="10"/></StackPanel></Border></Grid><StackPanel Grid.Row="4" Margin="2,14,2,0"><TextBlock x:Name="BenchmarkStatusText" Text="Chưa đo trên máy này" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock x:Name="BenchmarkLastRunText" Text="Một lượt làm nóng và một lượt đo ở 12 bước." Foreground="{StaticResource TextMuted}" FontSize="10" TextWrapping="Wrap"/></StackPanel></Grid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <TabItem Header="▤  Nhật ký" Style="{StaticResource ModernNavItem}">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel Margin="2,0,0,9"><TextBlock Text="NHẬT KÝ KỸ THUẬT" Style="{StaticResource SectionTitle}"/><TextBlock Text="Thông tin engine và tiến trình" FontSize="17" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel><TextBox x:Name="LogBox" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="10" Text="Chưa có hoạt động."/><Button Grid.Row="2" Content="Sao chép nhật ký" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Width="170" Margin="0,8,0,0" Click="CopyLog_Click"/></Grid>
+                    </TabItem>
+
+                    <TabItem Header="ⓘ  Hướng dẫn" Style="{StaticResource ModernNavItem}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,2,8,18">
+                            <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                                <TextBlock Text="BẮT ĐẦU NHANH" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Text="Tạo một bản đọc hoàn chỉnh trong 4 bước" FontSize="24" FontWeight="SemiBold" Margin="0,4,0,16"/>
+                                <Border Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="1  Viết hoặc dán kịch bản" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Dùng nút Dán, Mở TXT hoặc nhập trực tiếp trong ô Tạo giọng. Dấu . ? ! … sẽ tạo nhịp nghỉ tự nhiên." Style="{StaticResource HelpBody}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="2  Chọn giọng và cảm xúc" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Chọn Adam hoặc giọng bạn đã thêm. Các nút cảm xúc chèn tag vào vị trí con trỏ; có thể tắt Đọc tag để đọc nguyên văn." Style="{StaticResource HelpBody}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="3  Thử trước rồi tạo toàn bài" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Bấm Thử câu đầu để kiểm tra phát âm. Khi ổn, bấm Tạo toàn bài; GPU sẽ xử lý từng câu và tự lưu bản phục hồi." Style="{StaticResource HelpBody}" Margin="0,5,0,0"/>
+                                        <Button Content="Đi tới Tạo giọng" Style="{StaticResource PrimaryButton}" Width="170" HorizontalAlignment="Left" Margin="0,12,0,0" Click="GoCompose_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{StaticResource SurfaceRaised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="4  Nghe, sửa câu, xuất" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Sửa từng câu trong tab Sửa từng câu, chọn take phù hợp rồi dùng Xuất WAV/MP3 ở thanh dưới. Nếu engine lỗi, mở Nhật ký để xem nguyên nhân và thử lại." Style="{StaticResource HelpBody}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- Always-visible transport and generation bar -->
+            <Border x:Name="GenerationTransportBorder" Grid.Row="2" Margin="10,0,10,10" Style="{StaticResource Card}" Padding="11,9">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="7"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><TextBlock Text="TRẠNG THÁI" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock x:Name="StatusText" Text="Sẵn sàng" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="ElapsedText" Foreground="{StaticResource TextMuted}" FontSize="10" VerticalAlignment="Center" Margin="9,0,0,0"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="PauseJobButton" Content="Dừng sau đoạn hiện tại" Style="{StaticResource SecondaryButton}" Padding="9,4" Margin="0,0,5,0" Visibility="Collapsed" Click="PauseJob_Click"/><Button x:Name="CancelButton" Content="Hủy ngay" Style="{StaticResource DangerButton}" Padding="9,4" Margin="0,0,8,0" Visibility="Collapsed" Click="Cancel_Click"/><TextBlock x:Name="PercentText" Text="0%" Foreground="{StaticResource PinkLight}" FontWeight="Bold" VerticalAlignment="Center"/></StackPanel></Grid>
+                    <ProgressBar x:Name="GenerationProgress" Grid.Row="1" Style="{StaticResource PinkProgress}" Minimum="0" Maximum="100" Value="0" Margin="0,2,0,0"/>
+                    <Grid Grid.Row="2" Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="*"/><ColumnDefinition Width="132"/><ColumnDefinition Width="190"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+                        <Grid Margin="0,0,8,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Button x:Name="PlayButton" Content="▶ Nghe" Style="{StaticResource SecondaryButton}" Margin="0,0,3,0" IsEnabled="False" Click="Play_Click"/><Button x:Name="StopButton" Grid.Column="1" Content="Ⅱ Dừng" Style="{StaticResource SecondaryButton}" Margin="3,0,0,0" IsEnabled="False" Click="Stop_Click"/></Grid>
+                        <Border Grid.Column="1" Background="{StaticResource Input}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Margin="0,0,9,0" ClipToBounds="True"><Grid><Canvas x:Name="WaveformCanvas" Background="Transparent" MouseLeftButtonDown="WaveformCanvas_MouseLeftButtonDown" SizeChanged="WaveformCanvas_SizeChanged"/><TextBlock x:Name="PlaybackTimeText" Text="00:00 / 00:00" Foreground="{StaticResource TextMuted}" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,7,4"/></Grid></Border>
+                        <Button x:Name="PreviewButton" Grid.Column="2" Content="▶  Thử câu đầu" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="PreviewSelection_Click" ToolTip="Không cần bôi đen: thử nhanh câu đầu tiên"/>
+                        <Button x:Name="GenerateButton" Grid.Column="3" Content="▶  Tạo toàn bài" Style="{StaticResource PrimaryButton}" Click="Generate_Click" ToolTip="Tạo kịch bản hiện tại hoặc thêm bài này vào hàng đợi"/>
+                        <Button Grid.Column="4" Content="Lưu WAV/MP3" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" IsEnabled="{Binding IsEnabled, ElementName=ExportButton}" Click="Export_Click" ToolTip="Chọn nơi lưu file âm thanh vừa tạo"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
